@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Temporizador privado</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+    }
+
+    .card {
+      background: #1f2937;
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      width: 90%;
+      max-width: 430px;
+    }
+
+    input, button {
+      padding: 12px;
+      margin: 8px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+    }
+
+    input {
+      width: 80%;
+    }
+
+    button {
+      cursor: pointer;
+      background: #3b82f6;
+      color: white;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #2563eb;
+    }
+
+    #temporizador {
+      font-size: 46px;
+      margin: 25px 0;
+      font-weight: bold;
+    }
+
+    #contenido {
+      display: none;
+    }
+
+    .error {
+      color: #f87171;
+      margin-top: 10px;
+    }
+
+    #codigoRevelado {
+      display: none;
+      margin-top: 25px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #064e3b;
+      color: #4ade80;
+      font-size: 24px;
+      font-weight: bold;
+      word-break: break-word;
+    }
+
+    .info {
+      color: #d1d5db;
+      font-size: 15px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+
+    <div id="login">
+      <h1>Acceso privado</h1>
+      <p>Introduce la contraseña para entrar</p>
+
+      <input type="password" id="password" placeholder="Contraseña" />
+      <br>
+
+      <button onclick="comprobarPassword()">Entrar</button>
+
+      <p id="error" class="error"></p>
+    </div>
+
+    <div id="contenido">
+      <h1>Temporizador</h1>
+
+      <p class="info">El código se revelará hoy a las 18:00, hora de Canarias.</p>
+
+      <div id="temporizador">00:00:00</div>
+
+      <p id="codigoRevelado"></p>
+    </div>
+
+  </div>
+
+  <script>
+    const PASSWORD_CORRECTA = "1234"; 
+    const CODIGO_SECRETO = "ABCD-2026";
+
+    // Hoy, 9 de mayo de 2026, a las 18:00 hora de Canarias.
+    // En mayo, Canarias está en UTC+1.
+    const FECHA_FINAL = new Date("2026-05-09T18:00:00+01:00");
+
+    let intervalo = null;
+
+    function comprobarPassword() {
+      const password = document.getElementById("password").value;
+      const error = document.getElementById("error");
+
+      if (password === PASSWORD_CORRECTA) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("contenido").style.display = "block";
+
+        iniciarTemporizador();
+      } else {
+        error.textContent = "Contraseña incorrecta";
+      }
+    }
+
+    function iniciarTemporizador() {
+      actualizarTemporizador();
+
+      intervalo = setInterval(() => {
+        actualizarTemporizador();
+      }, 1000);
+    }
+
+    function actualizarTemporizador() {
+      const ahora = new Date();
+      const diferencia = FECHA_FINAL - ahora;
+
+      if (diferencia <= 0) {
+        clearInterval(intervalo);
+        document.getElementById("temporizador").textContent = "00:00:00";
+        revelarCodigo();
+        return;
+      }
+
+      const segundosTotales = Math.floor(diferencia / 1000);
+
+      const horas = Math.floor(segundosTotales / 3600);
+      const minutos = Math.floor((segundosTotales % 3600) / 60);
+      const segundos = segundosTotales % 60;
+
+      document.getElementById("temporizador").textContent =
+        String(horas).padStart(2, "0") + ":" +
+        String(minutos).padStart(2, "0") + ":" +
+        String(segundos).padStart(2, "0");
+    }
+
+    function revelarCodigo() {
+      const cajaCodigo = document.getElementById("codigoRevelado");
+
+      cajaCodigo.textContent = "Código revelado: " + CODIGO_SECRETO;
+      cajaCodigo.style.display = "block";
+    }
+  </script>
+</body>
+</html>
